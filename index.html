@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RatioIQ — Financial Ratio Analysis for Indian Markets</title>
+<link rel="stylesheet" href="css/style.css?v=5">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2306d6a0'><path d='M3 3v18h18v-2H5V3H3z'/><path d='M21 14l-3-3-3 3-4-4-3 3-3-3v-2l3 3 3-3 4 4 3-3 3 3v2z'/></svg>">
+</head>
+<body class="dark-theme">
+
+<div class="app-header">
+  <div class="header-inner">
+    <div class="logo">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M3 3v18h18v-2H5V3H3z"/>
+        <path d="M21 14l-3-3-3 3-4-4-3 3-3-3v-2l3 3 3-3 4 4 3-3 3 3v2z"/>
+      </svg>
+      RatioIQ
+    </div>
+    <div class="header-controls">
+      <select id="industrySelect"></select>
+      <div class="search-wrap">
+        <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" class="search-input" id="searchInput" placeholder="Search companies..." autocomplete="off">
+        <button class="search-clear" id="searchClear" title="Clear search">&times;</button>
+      </div>
+      <button class="btn-outline btn-sm" id="importDataBtn" title="Import Data">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Import
+      </button>
+      <button class="btn-outline btn-sm" id="exportDataBtn" title="Export Data">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Export
+      </button>
+      <button class="btn-outline btn-sm" id="themeToggle"></button>
+      <button class="btn-outline btn-sm" id="clearAllBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+      </button>
+      <button class="btn-primary" id="addCompanyBtn">+ Add Company</button>
+    </div>
+  </div>
+</div>
+
+<main class="app-main">
+  <section class="hero-section">
+    <h1>Financial Ratio Analysis for Indian Markets</h1>
+    <p>Analyze, compare, and benchmark Indian companies against industry standards. Make data-driven investment decisions.</p>
+  </section>
+
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;align-items:center">
+    <button class="btn-outline" id="compareBtn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      Compare Mode
+    </button>
+  </div>
+
+  <div class="sample-strip" id="sampleStrip">
+    <div class="sample-strip-header">
+      <span class="sample-strip-label">Companies loaded by industry</span>
+      <span class="sample-strip-hint">Use the filter above to browse</span>
+    </div>
+    <div class="sample-strip-items" id="sampleStripItems"></div>
+  </div>
+
+  <div class="empty-state" id="emptyState">
+    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <rect x="3" y="3" width="18" height="18" rx="2"/>
+      <line x1="9" y1="9" x2="15" y2="9"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="12" y2="17"/>
+    </svg>
+    <h3>No companies match this filter</h3>
+    <p>Try selecting <strong>All Industries</strong>, adjust your search, or add your own with <strong>+ Add Company</strong>.</p>
+  </div>
+
+  <div class="selected-strip" id="selectedStrip"></div>
+  <div class="sort-toolbar" id="sortToolbar">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l4-4 4 4M7 5v14M21 15l-4 4-4-4M17 19V5"/></svg>
+    <select id="sortSelect">
+      <option value="default">Default order</option>
+      <option value="score-desc">Score: High to Low</option>
+      <option value="score-asc">Score: Low to High</option>
+    </select>
+  </div>
+  <div class="company-grid" id="companyCards"></div>
+
+  <div class="compare-panel" id="comparePanel"></div>
+
+  <div class="comparison-summary" id="comparisonSummary"></div>
+</main>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 id="modalTitle">Add Company</h2>
+      <button class="close-btn" id="closeModalBtn">&times;</button>
+    </div>
+    <form id="companyForm">
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>Company Name</label>
+          <input type="text" id="companyName" placeholder="e.g. Reliance Industries" required>
+        </div>
+        <div class="form-group" id="sampleSelectorWrap">
+          <label>Load from sample</label>
+          <select id="sampleSelector" class="fin-select"></select>
+        </div>
+        <div class="form-group">
+          <label>Ticker</label>
+          <div class="ticker-row">
+            <input type="text" id="ticker" placeholder="e.g. RELIANCE:NSE">
+            <button type="button" class="fetch-btn" id="fetchLiveBtn" title="Fetch real financials from live data (requires proxy + API)">Fetch Live</button>
+          </div>
+          <div class="fetch-status" id="fetchStatus"></div>
+        </div>
+        <div class="form-group">
+          <label>Industry</label>
+          <select id="companyIndustry" class="fin-select"></select>
+        </div>
+
+        <div class="form-mode-toggle" id="quickAddToggleWrap">
+          <label class="toggle-label">
+            <input type="checkbox" id="quickAddToggle" checked>
+            <span class="toggle-slider"></span>
+            <span id="quickAddIndicator">Quick Add (7 essential fields)</span>
+          </label>
+        </div>
+
+        <div class="form-section-title">Income Statement (₹ Cr)</div>
+        <div class="form-group"><label>Revenue *</label><input type="number" id="fin_revenue" class="fin-field" step="any" placeholder="0"></div>
+        <div class="form-group"><label>Cost of Goods Sold</label><input type="number" id="fin_cogs" class="fin-field" step="any" placeholder="0"></div>
+        <div class="form-group"><label>Net Profit *</label><input type="number" id="fin_netProfit" class="fin-field" step="any" placeholder="0"></div>
+        <div class="form-group"><label>Operating Profit</label><input type="number" id="fin_operatingProfit" class="fin-field" step="any" placeholder="0"></div>
+        <div class="form-group"><label>EBIT</label><input type="number" id="fin_ebit" class="fin-field" step="any" placeholder="0"></div>
+        <div class="form-group"><label>Interest Expense</label><input type="number" id="fin_interestExpense" class="fin-field" step="any" placeholder="0"></div>
+
+        <div class="form-section-title">Balance Sheet (₹ Cr)</div>
+        <div class="form-group"><label>Total Assets *</label><input type="number" id="fin_totalAssets" class="fin-field" step="any" placeholder="0"></div>
+        <div class="form-group"><label>Current Assets *</label><input type="number" id="fin_currentAssets" class="fin-field" step="any" placeholder="0"></div>
+        <div class="form-group"><label>Current Liabilities *</label><input type="number" id="fin_currentLiabilities" class="fin-field" step="any" placeholder="0"></div>
+        <div class="form-group"><label>Inventory</label><input type="number" id="fin_inventory" class="fin-field" step="any" placeholder="0"></div>
+        <div class="form-group"><label>Cash &amp; Equivalents</label><input type="number" id="fin_cashEquivalents" class="fin-field" step="any" placeholder="0"></div>
+        <div class="form-group"><label>Total Debt *</label><input type="number" id="fin_totalDebt" class="fin-field" step="any" placeholder="0"></div>
+        <div class="form-group"><label>Shareholders' Equity *</label><input type="number" id="fin_shareholdersEquity" class="fin-field" step="any" placeholder="0"></div>
+        <div class="form-group"><label>Accounts Receivable</label><input type="number" id="fin_accountsReceivable" class="fin-field" step="any" placeholder="0"></div>
+
+        <div class="form-section-title">Per Share Data (₹)</div>
+        <div class="form-group"><label>Share Price</label><input type="number" id="fin_sharePrice" class="fin-field" step="any" placeholder="0"></div>
+        <div class="form-group"><label>EPS</label><input type="number" id="fin_eps" class="fin-field" step="any" placeholder="0"></div>
+        <div class="form-group"><label>Book Value / Share</label><input type="number" id="fin_bookValuePerShare" class="fin-field" step="any" placeholder="0"></div>
+
+        <div class="form-actions">
+          <button type="button" class="btn-outline" id="cancelModalBtn">Cancel</button>
+          <button type="button" class="btn-primary" id="saveCompanyBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            Save Company
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-overlay" id="importOverlay">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Import Data</h2>
+      <button class="close-btn" id="closeImportBtn">&times;</button>
+    </div>
+    <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px">
+      Paste JSON array of company objects. Each object needs <code>name</code>, <code>financials</code> (with revenue, cogs, netProfit, etc.), and optional <code>industry</code>.
+    </p>
+    <textarea class="import-textarea" id="importText" placeholder='[{"name":"Example Corp","industry":"Information Technology","financials":{"revenue":10000,"cogs":6000,"netProfit":1800,...}}]'></textarea>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px">
+      <button class="btn-outline" id="closeImportBtn2" onclick="hideImportModal()">Cancel</button>
+      <button class="btn-primary" id="processImportBtn">Import</button>
+    </div>
+  </div>
+</div>
+
+<div class="report-overlay" id="reportOverlay">
+  <div class="report-content" id="reportContent"></div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="js/data.js?v=5"></script>
+<script src="js/provider.js?v=1"></script>
+<script src="js/app.js?v=5"></script>
+</body>
+</html>
